@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package vnos.license;
+
+option java_package = "com.visionvera.vnos.license";
+
+
+service LicenseService {
+  // 导入信息
+  rpc ImportLicense(LicenseInfo) returns (Response) {}
+}
+
+message LicenseInfo {
+  string uri = 2;
+}
+
+message Response {
+  int32 code = 1;
+  string message = 2;
+  string result = 3;
+  map<string, string> mapData = 4;
+}
+

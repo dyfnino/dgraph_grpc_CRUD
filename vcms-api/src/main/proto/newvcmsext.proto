@@ -1,0 +1,255 @@
+syntax = "proto3";
+package vnos.newvcmsext;
+option java_package = "com.visionvera.vnos.newvcmsext";
+
+service InstanceExtService {
+
+    // 创建实例前置
+    rpc  BeforeCreateInstanceExt(BeforeCreateExtRequest) returns(CreateResult){};
+    // 删除
+    rpc  BeforeDeleteInstanceExt(BeforeDeleteExtRequest) returns(DeleteResult){};
+    // 更新
+    rpc  BeforeUpdateInstanceExt(BeforeUpdateExtRequest) returns (UpdateResult){};
+    // 查询
+    rpc  BeforeFindInstanceExt(BeforeInstanceFindRequest) returns (BeforeInstanceFindResponse){};
+    // 根据id查询
+    rpc  BeforeFindByIdInstanceExt(BeforeInstanceFindByIdRequest) returns (BeforeInstanceFindByIdResponse){};
+
+    // 创建实例后置
+    rpc AfterCreateInstanceExt(AfterCreateExtRequest) returns(Empty){};
+    // 删除
+    rpc AfterDeleteInstanceExt(AfterDeleteExtRequest) returns(Empty){};
+    // 更新
+    rpc AfterUpdateInstanceExt(AfterUpdateExtRequest) returns (Empty){};
+    // 查询
+    rpc AfterFindInstanceExt(AfterInstanceFindRequest) returns (Empty){};
+
+    rpc AfterFindByIdInstanceExt(AfterInstanceFindByIdRequest) returns (Empty){};
+    rpc BeforeBatchImportInstanceStreamExt(BeforeBatchImportInstanceStreamExtRequest) returns (BeforeBatchImportInstanceStreamExtResponse){};
+}
+
+message AfterUpdateExtRequest {
+    repeated InstanceInfo instances = 1;
+    // 修改的上下文
+    map<string, string> updateContext = 2;
+    // 函数返回值
+    map<string, string> result = 3;
+}
+
+message AfterDeleteExtRequest {
+    OperationEnum operation = 1;
+    repeated DeleteInfo deleteInfo = 2;
+    // 删除扩展上下文
+    map<string, string> delContext = 3;
+    //函数返回值
+    map<string, string> resultMap = 4;
+}
+
+message AfterCreateExtRequest {
+    repeated InstanceInfo instances = 1;
+    // 扩展上下文
+    map<string, string> createContext = 2;
+    repeated string uid = 3;
+}
+
+message Empty {
+    // 无返回值
+}
+
+message AfterInstanceFindByIdRequest {
+    // 查询id
+    string uid = 1;
+    // 查询出的数据
+    string data = 2;
+    // 查询上下文
+    map<string, string> context = 3;
+}
+
+message AfterInstanceFindRequest {
+    repeated SearchCondition condition_request = 1;
+    // 查询数据
+    map<string, string> data = 2;
+    // 查询扩展上下文
+    map<string, string> findAfterContext = 3;
+}
+
+message Sorter {
+    enum OrderEnum {
+        ASC = 0;
+        DESC = 1;
+    }
+    // 属性标识
+    string propertyIdentifier = 1;
+    OrderEnum order = 2;
+}
+
+message BeforeUpdateExtRequest {
+    repeated InstanceInfo instances = 1;
+    // 修改的上下文
+    map<string, string> updateContext = 2;
+}
+
+message BeforeCreateExtRequest {
+    repeated InstanceInfo instances = 1;
+    // 扩展上下文
+    map<string, string> createContext = 3;
+
+}
+
+message BeforeDeleteExtRequest {
+    // 判断是否边操作
+    OperationEnum operation = 1;
+    repeated DeleteInfo deleteInfo = 2;
+    // 删除扩展上下文
+    map<string, string> delContext = 4;
+}
+
+message Result {
+    // 前置判断结果
+    // 修改范围内的数据
+    // 删除范围内的数据
+    map<string, string> resultMap = 1;
+}
+
+message DeleteResult {
+    bool result = 1;
+    string message = 2;
+}
+
+message UpdateResult {
+    bool result = 1;
+    string message = 2;
+}
+
+message CreateResult {
+    // 前置判断结果
+    bool flag = 1;
+    string message = 2;
+}
+
+message BeforeInstanceFindRequest {
+    repeated SearchCondition condition = 1;
+    // 查询扩展上下文
+    map<string, string> findBeforeContext = 2;
+
+}
+
+message BeforeInstanceFindResponse {
+    // 前置返回值
+    map<string, string> result = 1;
+}
+
+message BeforeInstanceFindByIdRequest {
+    // 查询id
+    string uid = 1;
+    // repeated
+    repeated string identifiers = 2;
+    // 查询上下文
+    map<string, string> findByIdBeforeContext = 3;
+
+}
+
+message BeforeInstanceFindByIdResponse {
+    bool  result = 1;
+}
+
+message RelationInfo {
+    string relation_identifier = 1;
+    //源节点条件
+    string source_identifier = 2;
+    //目标节点条件
+    string target_identifier = 3;
+    // 关联模型占位uid，规则：_:uid，如果是实际uid则输入实际uid
+    repeated string relation_uid = 4;
+}
+
+message InstanceInfo {
+    string type_identifier = 1;
+    map<string, string> values = 2;
+    // 关联插入时占位当前模型uid，规则：_:uid
+    string uid = 4;
+    // 关系条件
+    repeated RelationInfo relation_info = 5;
+}
+
+message SearchCondition {
+    // 获取identifier
+    string type_identifier = 1;
+    // 返回的数据列 [property1, property2]
+    repeated string properties = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+    repeated Sorter sorters = 5;
+    // 条件组织 %s占位 ((%s and %s) or (%s and %s)) and %s
+    string expression = 6;
+    // 关系属性条件 条件顺序和%s相同
+    repeated PropertyExpression property_expression = 7;
+    bool is_groupby = 8;
+    string groupby_property = 9;
+    //关系条件
+    repeated RelationFilter relation_filters = 10;
+}
+
+message RelationFilter {
+    string relation_identifier = 1;
+    // 条件组织 %s占位 ((%s and %s) or (%s and %s)) and %s
+    string expression = 2;
+    // 关系属性条件 条件顺序和%s相同
+    repeated PropertyExpression property_expression = 3;
+    //源节点条件
+    string source_identifier = 4;
+    //目标节点条件
+    string target_identifier = 5;
+    //源节点条件
+    SearchCondition condition = 6;
+}
+
+message PropertyExpression {
+    string property = 1;
+    string operator = 2;
+    string value = 3;
+}
+
+message RelationDeleteInfo {
+    string relation_identifier = 1;
+    //源节点条件
+    string source_identifier = 2;
+    //目标节点条件
+    string target_identifier = 3;
+    // 关联uid列表
+    repeated string relation_uid = 4;
+}
+
+message DeleteInfo {
+    // 模型标识
+    string identifier = 1;
+    //uid
+    string uid = 2;
+    // 删除的边
+    repeated RelationDeleteInfo relation_delete_info = 3;
+}
+
+enum OperationEnum {
+    NORMAL = 0;
+    RELATION = 1;
+}
+
+message FindResponse {
+    int32 page = 1;
+    int32 page_size = 2;
+    string total = 3;
+    string data = 4;
+}
+
+message BeforeBatchImportInstanceStreamExtRequest {
+    string productId = 1;
+    // 修改的上下文
+    map<string, string> context = 2;
+    string data = 3;
+}
+message BeforeBatchImportInstanceStreamExtResponse {
+    // 前置判断结果
+    bool flag = 1;
+    string message = 2;
+    string data = 3;
+}

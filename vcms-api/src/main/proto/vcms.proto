@@ -1,0 +1,159 @@
+syntax = "proto3";
+
+package vnos.vcms;
+
+option java_package = "com.visionvera.vnos.vcms";
+
+service InstanceService {
+
+    rpc Find(InstanceFindRequest) returns (InstanceFindResponse){}
+
+    // rpc BatchFind(InstanceBatchFindRequest) returns (InstanceBatchFindResponse){}
+
+    rpc Create(InstanceCreateRequest) returns (InstanceCreateResponse){}
+
+    rpc Update(InstanceUpdateRequest) returns (ResultResponse){}
+
+    rpc Remove(InstanceRemoveRequest) returns (ResultResponse){}
+
+    rpc BatchRemove(InstanceBatchRemoveRequest) returns (ResultResponse){}
+
+    rpc FindOne(InstanceFindOneRequest) returns (InstanceFindOneResponse){}
+
+    rpc FindByView(InstanceFindByViewRequest) returns (InstanceFindByViewResponse){};
+
+    rpc UpdateByView(InstanceUpdateByViewRequest) returns (InstanceUpdateByViewResponse){};
+}
+
+message RelationFilter{
+    string relation_identifier  = 1;
+    SearchCondition source_condition = 2;
+    SearchCondition target_condition = 3;
+}
+
+message PropertyFilter{
+    string property_identifer = 1;
+    repeated string values = 2;
+}
+
+message SearchCondition{
+    string type_identifier = 1;
+
+    repeated PropertyFilter property_filters = 3;
+
+    map<string, string> condition = 5;
+
+    repeated RelationFilter relation_filters = 6;
+}
+
+message Sorter{
+    enum OrderEnum{
+        ASCEND = 0;
+        DESCEND = 1;
+    }
+    string property_identifer = 1;
+    OrderEnum order = 2;
+}
+
+message InstanceFindRequest {
+    string type_identifier = 1;
+    int32 page = 3;
+    int32 page_size = 4;
+    repeated Sorter sorters = 5;
+    SearchCondition condition = 6;
+    string nonce = 99;
+}
+
+message InstanceBatchFindRequest{
+    repeated InstanceFindRequest items = 1;
+    string nonce = 99;
+}
+
+message InstanceFindResponse{
+    int32 code = 1;
+    string message = 2;
+    int32 page = 3;
+    int32 page_size = 4;
+    int64 total = 5;
+    string data = 6;
+}
+
+message InstanceBatchFindResponse{
+    repeated InstanceFindResponse results = 1;
+}
+
+message InstanceFindByViewResponse{
+    int32 code = 1;
+    string message = 2;
+    string data = 6;
+}
+
+message InstanceCreateRequest {
+    string type_identifier = 2;
+    map<string, string> values = 3;
+    repeated RelationFilter relation_filters = 5;
+    string nonce = 99;
+}
+
+message InstanceCreateResponse {
+    int32 code = 1;
+    string message = 2;
+    string uid = 3;
+}
+
+message InstanceUpdateRequest {
+    string type_identifier = 2;
+    map<string, string> values = 3;
+    repeated RelationFilter relation_filters = 5;
+    string nonce = 99;
+}
+
+message InstanceUpdateByViewResponse{
+    int32 code = 1;
+    string message = 2;
+    string data = 6;
+}
+
+message InstanceRemoveRequest {
+    string type_identifier = 2;
+    string uid = 3;
+    string nonce = 99;
+}
+
+message InstanceBatchRemoveRequest {
+    string type_identifier = 2;
+    repeated string uids = 3;
+    string nonce = 99;
+}
+
+message InstanceFindOneRequest {
+    string type_identifier = 2;
+    string uid = 3;
+    repeated RelationFilter relation_filters = 5;
+    string nonce = 99;
+}
+
+message InstanceFindOneResponse {
+    int32 code = 1;
+    string message = 2;
+    string data = 4;
+}
+
+message InstanceFindByViewRequest{
+    string identifier = 3;
+    string script = 5;
+    map<string, string> args = 7;
+    string nonce = 99;
+}
+
+message InstanceUpdateByViewRequest{
+    string identifier = 3;
+    string script = 5;
+    map<string, string> args = 7;
+    string nonce = 99;
+}
+
+message ResultResponse {
+    int32 code = 1;
+    string message = 2;
+}

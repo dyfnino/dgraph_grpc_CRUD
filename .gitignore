@@ -1,0 +1,7 @@
+/.idea/
+/*/target/
+.DS_Store
+/vcms/tmp/
+/vcms/log/
+/log/
+/artifacts/

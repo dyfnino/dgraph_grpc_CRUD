@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 http://maven.apache.org/xsd/settings-1.2.0.xsd">
+    <pluginGroups>
+
+    </pluginGroups>
+    <proxies>
+    </proxies>
+    <servers>
+        <server>
+            <id>maven-public</id>
+            <username>maven-nexus</username>
+            <password>123456</password>
+        </server>
+    </servers>
+    <mirrors>
+        <mirror>
+            <id>maven-public</id>
+            <mirrorOf>maven-public</mirrorOf>
+            <name>maven-public</name>
+            <url>http://10.2.16.210:8081/repository/maven-public/</url>
+        </mirror>
+    </mirrors>
+
+    <profiles>
+        <profile>
+            <id>maven-public</id>
+            <properties>
+                <repository.id>maven-public</repository.id>
+                <repository.name>maven-public</repository.name>
+                <repository.url>http://10.2.16.210:8081/repository/maven-public/</repository.url>
+            </properties>
+            <repositories>
+                <repository>
+                    <id>maven-public</id>
+                    <url>http://10.2.16.210:8081/repository/maven-public/</url>
+                </repository>
+            </repositories>
+            <pluginRepositories>
+                <pluginRepository>
+                    <id>maven-public</id>
+                    <url>http://10.2.16.210:8081/repository/maven-public/</url>
+                </pluginRepository>
+            </pluginRepositories>
+        </profile>
+    </profiles>
+    <activeProfiles>
+        <activeProfile>maven-public</activeProfile>
+    </activeProfiles>
+</settings>
